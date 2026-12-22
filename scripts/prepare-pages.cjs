@@ -7,6 +7,7 @@ const manifest = path.join(bundles, 'versioning.json');
 if (!fs.existsSync(manifest)) throw new Error('Expected Paperback 0.8 versioning.json is missing');
 const parsed = JSON.parse(fs.readFileSync(manifest, 'utf8'));
 if (!JSON.stringify(parsed).includes('SmokeTest')) throw new Error('SmokeTest missing from registry');
+if (!JSON.stringify(parsed).includes('PepperCarrot')) throw new Error('PepperCarrot missing from registry');
 const site = path.join(root, 'site');
 const dest = path.join(site, '0.8');
 fs.rmSync(site, { recursive: true, force: true });

@@ -31,6 +31,8 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run bundle
+      - name: Check external publisher API
+        run: node scripts/check-peppercarrot.cjs
       - name: Upload validated build
         uses: actions/upload-artifact@v4
         with:
@@ -72,6 +74,7 @@ jobs:
           import json, pathlib, struct
           manifest = json.loads(pathlib.Path("registry.json").read_text())
           assert "SmokeTest" in json.dumps(manifest), "SmokeTest missing from published manifest"
+          assert "PepperCarrot" in json.dumps(manifest), "PepperCarrot missing from published manifest"
           images = [pathlib.Path(f"page-{n}.png").read_bytes() for n in (1, 2)]
           for data in images:
               assert data[:8] == b"\x89PNG\r\n\x1a\n", "Invalid PNG signature"

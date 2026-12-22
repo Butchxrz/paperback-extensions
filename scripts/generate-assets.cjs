@@ -41,4 +41,7 @@ function png(width, height, variant) {
 const dir = path.join(__dirname, '..', 'src', 'SmokeTest', 'includes');
 fs.mkdirSync(dir, {recursive: true});
 fs.writeFileSync(path.join(dir, 'icon.png'), png(128, 128, 1));
+const pepperDir = path.join(__dirname, '..', 'src', 'PepperCarrot', 'includes');
+fs.mkdirSync(pepperDir, {recursive: true});
+fs.writeFileSync(path.join(pepperDir, 'icon.png'), png(128, 128, 2));
 module.exports = { png };

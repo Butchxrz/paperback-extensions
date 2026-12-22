@@ -5,3 +5,5 @@ site/
 *.log
 .DS_Store
 src/SmokeTest/includes/icon.png
+
+src/PepperCarrot/includes/icon.png

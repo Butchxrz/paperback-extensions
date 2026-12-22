@@ -4,7 +4,7 @@ Independent extensions for Paperback 0.8 on iOS. This project is not affiliated 
 
 ## Status
 
-Development preview, v0.1.0. The first source, **Paperback Smoke Test**, uses original synthetic test pages only. It is not a real manga catalog.
+Development preview, v0.2.0. **Paperback Smoke Test** remains available. **Pepper & Carrot** is the first external source, a freely licensed webcomic in English. Its official episode index is queried at runtime; no comic pages are hosted by this repository.
 
 ## Development
 
@@ -21,6 +21,7 @@ Do not use the URL until the deployment succeeds. Add it in Paperback under Sett
 ## Layout
 
 - `src/SmokeTest/`: synthetic source and catalog.
+- `src/PepperCarrot/`: official Pepper&Carrot API integration.
 - `scripts/`: generated PNG assets and registry verification.
 - `tests/`: automated smoke tests.
 - `docs/`: acceptance criteria and planned source development.
@@ -31,3 +32,7 @@ Only add sources for content that the upstream service authorizes for access. No
 
 - https://github.com/Paperback-iOS/extensions-default/tree/0.8
 - https://github.com/Paperback-iOS/paperback-toolchain
+
+## Pepper&Carrot attribution
+
+Art and story by David Revoy, with translation, proofreading and other contributors credited on the original episode pages and credits artwork. Original artwork is unmodified, CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Original source and contributor credits: https://www.peppercarrot.com/en/webcomics/index.html. API: https://www.peppercarrot.com/go/documentation/130_API.html. This independent extension is not endorsed by the creator.
