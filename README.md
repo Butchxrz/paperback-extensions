@@ -8,7 +8,7 @@ Development preview, v0.3.0. **Paperback Smoke Test** remains available. **Peppe
 
 ## Development
 
-Use Node.js 22. Run `npm install` once, then `npm run check`, `npm test` and `npm run bundle`. The latter creates the static output in `bundles/`. Use `npm run serve` for local device testing. The initial dependency versions are pinned; commit a generated package-lock.json after a successful clean installation.
+Use Node.js 22. Run `npm ci`, then `npm run check`, `npm test` and `npm run bundle`. The latter creates the static output in `bundles/`. Use `npm run serve` for local device testing. Both dependency lockfiles are committed. CI uses npm ci for reproducible installations.
 
 ## Publishing
 
@@ -39,4 +39,4 @@ Art and story by David Revoy, with translation, proofreading and other contribut
 
 ## Native Paperback 0.9
 
-Install: `https://butchxrz.github.io/paperback-extensions/0.9/stable/` after successful deployment. The legacy URLs remain unchanged. For local native development use Node.js 24: `cd native09`, `npm install`, `npm run check`, `npm test`, `npm run bundle`. Shared catalog/parser and icons are copied from the 0.8 project during preparation; modify the canonical files under root `src/`. See docs/phase-3.md.
+Install: `https://butchxrz.github.io/paperback-extensions/0.9/stable/` after successful deployment. The legacy URLs remain unchanged. For local native development use Node.js 24: `cd native09`, `npm ci`, `npm run check`, `npm test`, `npm run bundle`. Shared catalog/parser and icons are copied from the 0.8 project during preparation; modify the canonical files under root `src/`. See docs/phase-3.md.

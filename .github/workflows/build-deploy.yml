@@ -22,12 +22,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
+        run: npm ci
       - run: npm run check
       - run: npm test
       - run: npm run bundle
@@ -43,12 +38,7 @@ jobs:
           node-version: '24'
       - name: Install native 0.9 dependencies
         working-directory: native09
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
+        run: npm ci
       - name: Native 0.9 type check
         working-directory: native09
         run: npm run check
@@ -71,9 +61,6 @@ jobs:
             test -s "site/0.9/stable/$id/static/icon.png"
           done
           node -e "const m=require('./site/0.9/stable/versioning.json');for(const id of ['SmokeTestNative','PepperCarrotNative'])if(!JSON.stringify(m).includes(id))throw Error('Missing '+id)"
-      - name: Record dependency lockfiles for reproducibility
-        run: |
-          node -e "for(const f of ['package-lock.json','native09/package-lock.json'])console.log('LOCKFILE:'+f+':'+JSON.stringify(JSON.parse(require('fs').readFileSync(f,'utf8'))))"
       - name: Upload validated build
         uses: actions/upload-artifact@v4
         with:
