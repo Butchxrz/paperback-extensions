@@ -1,4 +1,4 @@
-name: Build and publish Paperback 0.8
+name: Build and publish Paperback 0.8 and 0.9
 on:
   push:
     branches: [main]
@@ -37,13 +37,42 @@ jobs:
           cat site/0.8/versioning.json
       - name: Check external publisher API
         run: node scripts/check-peppercarrot.cjs
+      - name: Install native 0.9 dependencies
+        working-directory: native09
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+      - name: Native 0.9 type check
+        working-directory: native09
+        run: npm run check
+      - name: Native 0.9 tests
+        working-directory: native09
+        run: npm test
+      - name: Native 0.9 bundle
+        working-directory: native09
+        run: npm run bundle
+      - name: Assemble native registry
+        run: |
+          set -euo pipefail
+          mkdir -p site/0.9/stable
+          cp -a native09/bundles/. site/0.9/stable/
+          ls -la site/0.9/stable
+          cat site/0.9/stable/versioning.json
+          node -e "const m=require('./site/0.9/stable/versioning.json');for(const id of ['SmokeTestNative','PepperCarrotNative'])if(!JSON.stringify(m).includes(id))throw Error('Missing '+id)"
+      - name: Record dependency lockfiles for reproducibility
+        run: |
+          node -e "for(const f of ['package-lock.json','native09/package-lock.json'])console.log('LOCKFILE:'+f+':'+JSON.stringify(JSON.parse(require('fs').readFileSync(f,'utf8'))))"
       - name: Upload validated build
         uses: actions/upload-artifact@v4
         with:
-          name: paperback-0.8
+          name: paperback-dual
           path: |
             site/
             package-lock.json
+            native09/package-lock.json
           if-no-files-found: error
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -77,11 +106,16 @@ jobs:
           curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 25 "${SITE_URL%/}/0.8-v020/versioning.json" -o fresh-registry.json
           cmp registry.json fresh-registry.json
           cat fresh-registry.json
+          curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 25 "${SITE_URL%/}/0.9/stable/versioning.json" -o native-registry.json
+          cat native-registry.json
           python3 - <<'PY'
           import json, pathlib, struct
           manifest = json.loads(pathlib.Path("registry.json").read_text())
           assert "SmokeTest" in json.dumps(manifest), "SmokeTest missing from published manifest"
           assert "PepperCarrot" in json.dumps(manifest), "PepperCarrot missing from published manifest"
+          native = json.loads(pathlib.Path("native-registry.json").read_text())
+          for source in ["SmokeTestNative", "PepperCarrotNative"]:
+              assert source in json.dumps(native), "Missing native source: " + source
           images = [pathlib.Path(f"page-{n}.png").read_bytes() for n in (1, 2)]
           for data in images:
               assert data[:8] == b"\x89PNG\r\n\x1a\n", "Invalid PNG signature"

@@ -1,10 +1,10 @@
 # Butchxrz Paperback Extensions
 
-Independent extensions for Paperback 0.8 on iOS. This project is not affiliated with Paperback.
+Independent extensions for Paperback 0.8 and native 0.9 on iOS. This project is not affiliated with Paperback.
 
 ## Status
 
-Development preview, v0.2.0. **Paperback Smoke Test** remains available. **Pepper & Carrot** is the first external source, a freely licensed webcomic in English. Its official episode index is queried at runtime; no comic pages are hosted by this repository.
+Development preview, v0.3.0. **Paperback Smoke Test** remains available. **Pepper & Carrot** is the first external source, a freely licensed webcomic in English. Its official episode index is queried at runtime; no comic pages are hosted by this repository.
 
 ## Development
 
@@ -26,7 +26,7 @@ Do not use the URL until the deployment succeeds. Add it in Paperback under Sett
 - `tests/`: automated smoke tests.
 - `docs/`: acceptance criteria and planned source development.
 
-Only add sources for content that the upstream service authorizes for access. No secrets or personal credentials belong in this repository. Paperback 0.9 uses a different API and will require a separate build target.
+Only add sources for content that the upstream service authorizes for access. No secrets or personal credentials belong in this repository. Paperback 0.9 is built separately in native09/ with its own pinned SDK. Native source identifiers differ from legacy identifiers to allow non-destructive testing; reading history is not migrated.
 
 ## References
 
@@ -36,3 +36,7 @@ Only add sources for content that the upstream service authorizes for access. No
 ## Pepper&Carrot attribution
 
 Art and story by David Revoy, with translation, proofreading and other contributors credited on the original episode pages and credits artwork. Original artwork is unmodified, CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Original source and contributor credits: https://www.peppercarrot.com/en/webcomics/index.html. API: https://www.peppercarrot.com/go/documentation/130_API.html. This independent extension is not endorsed by the creator.
+
+## Native Paperback 0.9
+
+Install: `https://butchxrz.github.io/paperback-extensions/0.9/stable/` after successful deployment. The legacy URLs remain unchanged. For local native development: `cd native09`, `npm install`, `npm run check`, `npm test`, `npm run bundle`. Shared catalog/parser and icons are copied from the 0.8 project during preparation; modify the canonical files under root `src/`. See docs/phase-3.md.

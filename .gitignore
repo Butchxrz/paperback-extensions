@@ -7,3 +7,11 @@ site/
 src/SmokeTest/includes/icon.png
 
 src/PepperCarrot/includes/icon.png
+
+/native09/node_modules/
+/native09/lib/
+/native09/bundles/
+/native09/src/PepperCarrotNative/Parser.ts
+/native09/src/PepperCarrotNative/includes/
+/native09/src/SmokeTestNative/Catalog.ts
+/native09/src/SmokeTestNative/includes/
