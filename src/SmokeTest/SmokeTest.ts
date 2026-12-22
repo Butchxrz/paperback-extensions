@@ -18,6 +18,8 @@ export const SmokeTestInfo: SourceInfo = {
 };
 
 export class SmokeTest extends Source {
+    requestManager = App.createRequestManager({ requestsPerSecond: 1, requestTimeout: 10000 });
+
     async getMangaDetails(mangaId: string): Promise<SourceManga> {
         validateManga(mangaId);
         return App.createSourceManga({
