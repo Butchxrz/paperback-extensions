@@ -31,6 +31,10 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run bundle
+      - name: Create fresh repository URL for legacy compatibility diagnosis
+        run: |
+          cp -a site/0.8 site/0.8-v020
+          cat site/0.8/versioning.json
       - name: Check external publisher API
         run: node scripts/check-peppercarrot.cjs
       - name: Upload validated build
@@ -70,6 +74,9 @@ jobs:
           curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 25 "$base/versioning.json" -o registry.json
           curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 25 "$base/demo/page-1.png" -o page-1.png
           curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 25 "$base/demo/page-2.png" -o page-2.png
+          curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 25 "${SITE_URL%/}/0.8-v020/versioning.json" -o fresh-registry.json
+          cmp registry.json fresh-registry.json
+          cat fresh-registry.json
           python3 - <<'PY'
           import json, pathlib, struct
           manifest = json.loads(pathlib.Path("registry.json").read_text())
