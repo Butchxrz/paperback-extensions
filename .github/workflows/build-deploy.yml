@@ -37,6 +37,10 @@ jobs:
           cat site/0.8/versioning.json
       - name: Check external publisher API
         run: node scripts/check-peppercarrot.cjs
+      - name: Set up Node.js 24 for native SDK
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
       - name: Install native 0.9 dependencies
         working-directory: native09
         run: |
@@ -61,6 +65,11 @@ jobs:
           cp -a native09/bundles/. site/0.9/stable/
           ls -la site/0.9/stable
           cat site/0.9/stable/versioning.json
+          for id in SmokeTestNative PepperCarrotNative; do
+            test -s "site/0.9/stable/$id/index.js"
+            test -s "site/0.9/stable/$id/info.json"
+            test -s "site/0.9/stable/$id/static/icon.png"
+          done
           node -e "const m=require('./site/0.9/stable/versioning.json');for(const id of ['SmokeTestNative','PepperCarrotNative'])if(!JSON.stringify(m).includes(id))throw Error('Missing '+id)"
       - name: Record dependency lockfiles for reproducibility
         run: |
@@ -108,6 +117,11 @@ jobs:
           cat fresh-registry.json
           curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 25 "${SITE_URL%/}/0.9/stable/versioning.json" -o native-registry.json
           cat native-registry.json
+          for id in SmokeTestNative PepperCarrotNative; do
+            for file in index.js info.json static/icon.png; do
+              curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 --max-time 25 "${SITE_URL%/}/0.9/stable/$id/$file" -o /dev/null
+            done
+          done
           python3 - <<'PY'
           import json, pathlib, struct
           manifest = json.loads(pathlib.Path("registry.json").read_text())

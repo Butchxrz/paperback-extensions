@@ -12,6 +12,6 @@ src/PepperCarrot/includes/icon.png
 /native09/lib/
 /native09/bundles/
 /native09/src/PepperCarrotNative/Parser.ts
-/native09/src/PepperCarrotNative/includes/
+/native09/src/PepperCarrotNative/static/
 /native09/src/SmokeTestNative/Catalog.ts
-/native09/src/SmokeTestNative/includes/
+/native09/src/SmokeTestNative/static/

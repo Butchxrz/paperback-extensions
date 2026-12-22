@@ -6,12 +6,12 @@
   "description": "Native Paperback 0.9 sources",
   "type": "module",
   "engines": {
-    "node": "22.x"
+    "node": "24.x"
   },
   "scripts": {
     "prepareSources": "node scripts/prepare-sources.cjs",
     "check": "npm run prepareSources && tsc --noEmit",
-    "test": "tsc && node --test tests/*.test.mjs",
+    "test": "npm run prepareSources && tsc && node --test tests/*.test.mjs",
     "bundle": "npm run prepareSources && paperback-cli bundle"
   },
   "devDependencies": {

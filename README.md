@@ -39,4 +39,4 @@ Art and story by David Revoy, with translation, proofreading and other contribut
 
 ## Native Paperback 0.9
 
-Install: `https://butchxrz.github.io/paperback-extensions/0.9/stable/` after successful deployment. The legacy URLs remain unchanged. For local native development: `cd native09`, `npm install`, `npm run check`, `npm test`, `npm run bundle`. Shared catalog/parser and icons are copied from the 0.8 project during preparation; modify the canonical files under root `src/`. See docs/phase-3.md.
+Install: `https://butchxrz.github.io/paperback-extensions/0.9/stable/` after successful deployment. The legacy URLs remain unchanged. For local native development use Node.js 24: `cd native09`, `npm install`, `npm run check`, `npm test`, `npm run bundle`. Shared catalog/parser and icons are copied from the 0.8 project during preparation; modify the canonical files under root `src/`. See docs/phase-3.md.

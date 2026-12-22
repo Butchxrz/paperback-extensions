@@ -5,7 +5,7 @@ require(path.join(root, 'scripts/generate-assets.cjs'));
 for (const [legacy, native, shared] of [['SmokeTest','SmokeTestNative','Catalog.ts'], ['PepperCarrot','PepperCarrotNative','Parser.ts']]) {
   const src = path.join(root,'src',legacy);
   const dest = path.join(root,'native09','src',native);
-  fs.mkdirSync(path.join(dest,'includes'),{recursive:true});
+  fs.mkdirSync(path.join(dest,'static'),{recursive:true});
   fs.copyFileSync(path.join(src,shared),path.join(dest,shared));
-  fs.copyFileSync(path.join(src,'includes','icon.png'),path.join(dest,'includes','icon.png'));
+  fs.copyFileSync(path.join(src,'includes','icon.png'),path.join(dest,'static','icon.png'));
 }
