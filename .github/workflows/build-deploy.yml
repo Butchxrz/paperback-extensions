@@ -59,3 +59,23 @@ jobs:
       - name: Deploy validated registry
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify published registry and demo pages
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          base="${SITE_URL%/}/0.8"
+          curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 25 "$base/versioning.json" -o registry.json
+          curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 25 "$base/demo/page-1.png" -o page-1.png
+          curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 25 "$base/demo/page-2.png" -o page-2.png
+          python3 - <<'PY'
+          import json, pathlib, struct
+          manifest = json.loads(pathlib.Path("registry.json").read_text())
+          assert "SmokeTest" in json.dumps(manifest), "SmokeTest missing from published manifest"
+          images = [pathlib.Path(f"page-{n}.png").read_bytes() for n in (1, 2)]
+          for data in images:
+              assert data[:8] == b"\x89PNG\r\n\x1a\n", "Invalid PNG signature"
+              assert struct.unpack(">II", data[16:24]) == (480, 720), "Unexpected dimensions"
+          assert images[0] != images[1], "Test pages must be distinct"
+          print("PASS: public registry and both distinct 480x720 PNG test pages.")
+          PY
