@@ -1,0 +1,26 @@
+{
+  "name": "butchxrz-paperback-extensions",
+  "version": "0.1.0",
+  "private": true,
+  "repositoryName": "Butchxrz Extensions",
+  "description": "Independent Paperback 0.8 extensions",
+  "author": "Butchxrz",
+  "main": "lib/index.js",
+  "scripts": {
+    "assets": "node scripts/generate-assets.cjs",
+    "check": "tsc --noEmit",
+    "test": "tsc && node --test tests/*.test.cjs",
+    "bundle": "npm run assets && paperback bundle && node scripts/prepare-pages.cjs",
+    "serve": "npm run assets && paperback serve"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@paperback/types": "0.8.0-alpha.47",
+    "@paperback/toolchain": "0.8.0-alpha.47"
+  },
+  "devDependencies": {
+    "typescript": "4.9.5"
+  }
+}

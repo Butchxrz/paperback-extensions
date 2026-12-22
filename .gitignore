@@ -1,0 +1,7 @@
+node_modules/
+lib/
+bundles/
+site/
+*.log
+.DS_Store
+src/SmokeTest/includes/icon.png
