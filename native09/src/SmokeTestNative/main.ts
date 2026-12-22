@@ -4,7 +4,7 @@ import { SAMPLE, searchMatches, pageUrls, validateManga, validateChapter } from 
 
 export class SmokeTestExtension implements ExtensionImpl<typeof Config> {
   async initialise(): Promise<void> {}
-  async getSearchResults(query: SearchQuery, _metadata: unknown): Promise<PagedResults<SearchResultItem>> {
+  async getSearchResults(query: SearchQuery<unknown>, _metadata: unknown): Promise<PagedResults<SearchResultItem>> {
     return { items: searchMatches(query.title) ? [{ mangaId: SAMPLE.id, title: SAMPLE.title, imageUrl: pageUrls()[0], subtitle: undefined }] : [], metadata: undefined };
   }
   async getMangaDetails(mangaId: string): Promise<SourceManga> {
