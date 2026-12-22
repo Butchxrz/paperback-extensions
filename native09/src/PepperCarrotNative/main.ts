@@ -18,7 +18,7 @@ export class PepperCarrotExtension implements ExtensionImpl<typeof Config> {
     })();
     try { return await this.pending; } finally { this.pending = undefined; }
   }
-  async getSearchResults(query: SearchQuery<unknown>, _metadata: unknown): Promise<PagedResults<SearchResultItem>> {
+  async getSearchResults(query: SearchQuery<null>, _metadata: unknown): Promise<PagedResults<SearchResultItem>> {
     if (!matchesTitle(query.title)) return { items: [], metadata: undefined };
     const list = await this.episodes();
     return { items: [{ mangaId: SERIES_ID, title: TITLE, imageUrl: coverUrl(list[list.length - 1]), subtitle: undefined }], metadata: undefined };
