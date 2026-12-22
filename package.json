@@ -21,6 +21,10 @@
     "@paperback/toolchain": "0.8.0-alpha.47"
   },
   "devDependencies": {
-    "typescript": "4.9.5"
+    "typescript": "5.9.3",
+    "@types/node": "22.15.3"
+  },
+  "overrides": {
+    "@types/node": "22.15.3"
   }
 }
