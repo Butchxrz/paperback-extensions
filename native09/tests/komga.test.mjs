@@ -1,0 +1,6 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import * as p from '../lib/KomgaDemo/Catalog.js';
+test('pagination stops exactly at the last page',()=>{assert.deepEqual(p.nextPage({content:[1],last:false},0),{page:1});assert.equal(p.nextPage({content:[1],last:true},1),undefined);assert.equal(p.nextPage({content:[],last:false},0),undefined);assert.equal(p.pageIndex({page:-1}),0)});
+test('genre filters and search are serialized as data',()=>{const genres=p.genreIds([{id:'genres',value:{Fantasy:'included',Action:'excluded'}}]);assert.deepEqual(genres,['Fantasy']);assert.deepEqual(p.searchBody(' witch ',genres),{condition:{allOf:[{deleted:{operator:'isFalse'}},{genre:{operator:'is',value:'Fantasy'}}]},fullTextSearch:'witch'});assert.throws(()=>p.chapterBody('../secret'))});
+test('image authentication stays on the demo host and pages are ordered',()=>{assert.equal(p.safeImageRequest(p.cover('abc')),true);for(const url of ['https://demo.komga.org.evil.test/api/v1/books/a/pages/1','https://example.com/api/v1/books/a/pages/1','http://demo.komga.org/api/v1/books/a/pages/1','https://demo.komga.org/api/v1/users/me'])assert.equal(p.safeImageRequest(url),false);assert.deepEqual(p.pageUrls('abc',[{number:2,mediaType:'image/jpeg'},{number:1,mediaType:'application/pdf'}]),[p.API+'/books/abc/pages/1?convert=png',p.API+'/books/abc/pages/2'])});

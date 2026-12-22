@@ -4,7 +4,7 @@ Independent extensions for Paperback 0.8 and native 0.9 on iOS. This project is 
 
 ## Status
 
-Development preview, v0.3.0. **Paperback Smoke Test** remains available. **Pepper & Carrot** is the first external source, a freely licensed webcomic in English. Its official episode index is queried at runtime; no comic pages are hosted by this repository.
+Development preview, v0.4.0. **Paperback Smoke Test** remains available. **Pepper & Carrot** is the first external source, a freely licensed webcomic in English. Its official episode index is queried at runtime; no comic pages are hosted by this repository.
 
 ## Development
 
@@ -40,3 +40,7 @@ Art and story by David Revoy, with translation, proofreading and other contribut
 ## Native Paperback 0.9
 
 Install: `https://butchxrz.github.io/paperback-extensions/0.9/stable/` after successful deployment. The legacy URLs remain unchanged. For local native development use Node.js 24: `cd native09`, `npm ci`, `npm run check`, `npm test`, `npm run bundle`. Shared catalog/parser and icons are copied from the 0.8 project during preparation; modify the canonical files under root `src/`. See docs/phase-3.md.
+
+## Komga Demo Library (0.9)
+
+Read-only client for the publicly documented Komga demonstration server. No user login required; uses only the official public demonstration credentials. This is a sample library, not a commercial manga catalogue. The API supplies search, genre filtering, recent additions/updates and chapter pages. No personal credentials or mirrored comic files. See https://komga.org/docs/introduction/ and docs/phase-4.md.

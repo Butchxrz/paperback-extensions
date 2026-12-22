@@ -9,3 +9,7 @@ for (const [legacy, native, shared] of [['SmokeTest','SmokeTestNative','Catalog.
   fs.copyFileSync(path.join(src,shared),path.join(dest,shared));
   fs.copyFileSync(path.join(src,'includes','icon.png'),path.join(dest,'static','icon.png'));
 }
+
+const demo=path.join(root,'native09','src','KomgaDemo','static');
+fs.mkdirSync(demo,{recursive:true});
+fs.writeFileSync(path.join(demo,'icon.png'),require(path.join(root,'scripts/generate-assets.cjs')).png(128,128,1));

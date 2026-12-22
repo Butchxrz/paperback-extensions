@@ -45,6 +45,9 @@ jobs:
       - name: Native 0.9 tests
         working-directory: native09
         run: npm test
+      - name: Check official Komga demo API
+        working-directory: native09
+        run: node scripts/check-komga.mjs
       - name: Native 0.9 bundle
         working-directory: native09
         run: npm run bundle
@@ -53,14 +56,15 @@ jobs:
           set -euo pipefail
           mkdir -p site/0.9/stable
           cp -a native09/bundles/. site/0.9/stable/
+          cp -a site/0.9/stable site/0.9/v040
           ls -la site/0.9/stable
           cat site/0.9/stable/versioning.json
-          for id in SmokeTestNative PepperCarrotNative; do
+          for id in SmokeTestNative PepperCarrotNative KomgaDemo; do
             test -s "site/0.9/stable/$id/index.js"
             test -s "site/0.9/stable/$id/info.json"
             test -s "site/0.9/stable/$id/static/icon.png"
           done
-          node -e "const m=require('./site/0.9/stable/versioning.json');for(const id of ['SmokeTestNative','PepperCarrotNative'])if(!JSON.stringify(m).includes(id))throw Error('Missing '+id)"
+          node -e "const m=require('./site/0.9/stable/versioning.json');for(const id of ['SmokeTestNative','PepperCarrotNative','KomgaDemo'])if(!JSON.stringify(m).includes(id))throw Error('Missing '+id)"
       - name: Upload validated build
         uses: actions/upload-artifact@v4
         with:
@@ -103,8 +107,10 @@ jobs:
           cmp registry.json fresh-registry.json
           cat fresh-registry.json
           curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 25 "${SITE_URL%/}/0.9/stable/versioning.json" -o native-registry.json
+          curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 --max-time 25 "${SITE_URL%/}/0.9/v040/versioning.json" -o native-fresh.json
+          cmp native-registry.json native-fresh.json
           cat native-registry.json
-          for id in SmokeTestNative PepperCarrotNative; do
+          for id in SmokeTestNative PepperCarrotNative KomgaDemo; do
             for file in index.js info.json static/icon.png; do
               curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 --max-time 25 "${SITE_URL%/}/0.9/stable/$id/$file" -o /dev/null
             done
@@ -115,7 +121,7 @@ jobs:
           assert "SmokeTest" in json.dumps(manifest), "SmokeTest missing from published manifest"
           assert "PepperCarrot" in json.dumps(manifest), "PepperCarrot missing from published manifest"
           native = json.loads(pathlib.Path("native-registry.json").read_text())
-          for source in ["SmokeTestNative", "PepperCarrotNative"]:
+          for source in ["SmokeTestNative", "PepperCarrotNative", "KomgaDemo"]:
               assert source in json.dumps(native), "Missing native source: " + source
           images = [pathlib.Path(f"page-{n}.png").read_bytes() for n in (1, 2)]
           for data in images:
