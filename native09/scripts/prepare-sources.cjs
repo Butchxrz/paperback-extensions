@@ -13,3 +13,7 @@ for (const [legacy, native, shared] of [['SmokeTest','SmokeTestNative','Catalog.
 const demo=path.join(root,'native09','src','KomgaDemo','static');
 fs.mkdirSync(demo,{recursive:true});
 fs.writeFileSync(path.join(demo,'icon.png'),require(path.join(root,'scripts/generate-assets.cjs')).png(128,128,1));
+
+const md=path.join(root,'native09','src','MangaDex','static');
+fs.mkdirSync(md,{recursive:true});
+fs.writeFileSync(path.join(md,'icon.png'),require(path.join(root,'scripts/generate-assets.cjs')).png(128,128,2));

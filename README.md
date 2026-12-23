@@ -4,7 +4,7 @@ Independent extensions for Paperback 0.8 and native 0.9 on iOS. This project is 
 
 ## Status
 
-Development preview, v0.4.1. **Paperback Smoke Test** remains available. **Pepper & Carrot** is the first external source, a freely licensed webcomic in English. Its official episode index is queried at runtime; no comic pages are hosted by this repository.
+Development preview, v0.5.0. **Paperback Smoke Test** remains available. **Pepper & Carrot** is the first external source, a freely licensed webcomic in English. Its official episode index is queried at runtime; no comic pages are hosted by this repository.
 
 ## Development
 
@@ -48,3 +48,7 @@ Read-only client for the publicly documented Komga demonstration server. No user
 ### v0.4.1 hotfix
 
 Encode Komga genre identifiers with reversible Paperback-safe percent encoding, preserving original labels and API filter values. Includes regression tests for multiword genres, punctuation, and Unicode. Existing manga and chapter IDs are unchanged.
+
+## MangaDex (0.9)
+
+Independent noncommercial source using the documented MangaDex API. English, safe-rated titles only. Credits are retained in chapter titles/version. No image hosting, ads or paid access. Removal requests: open a repository issue with the MangaDex group ID and proof of authority; the maintained removal list is checked at runtime. See docs/phase-5.md. MangaKatana remains under investigation; no public integration permission was verified.

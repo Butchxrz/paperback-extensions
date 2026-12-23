@@ -48,6 +48,9 @@ jobs:
       - name: Check official Komga demo API
         working-directory: native09
         run: node scripts/check-komga.mjs
+      - name: Check official MangaDex API
+        working-directory: native09
+        run: node scripts/check-mangadex.mjs
       - name: Native 0.9 bundle
         working-directory: native09
         run: npm run bundle
@@ -58,14 +61,15 @@ jobs:
           cp -a native09/bundles/. site/0.9/stable/
           cp -a site/0.9/stable site/0.9/v040
           cp -a site/0.9/stable site/0.9/v041
+          cp -a site/0.9/stable site/0.9/v050
           ls -la site/0.9/stable
           cat site/0.9/stable/versioning.json
-          for id in SmokeTestNative PepperCarrotNative KomgaDemo; do
+          for id in SmokeTestNative PepperCarrotNative KomgaDemo MangaDex; do
             test -s "site/0.9/stable/$id/index.js"
             test -s "site/0.9/stable/$id/info.json"
             test -s "site/0.9/stable/$id/static/icon.png"
           done
-          node -e "const m=require('./site/0.9/stable/versioning.json');for(const id of ['SmokeTestNative','PepperCarrotNative','KomgaDemo'])if(!JSON.stringify(m).includes(id))throw Error('Missing '+id)"
+          node -e "const m=require('./site/0.9/stable/versioning.json');for(const id of ['SmokeTestNative','PepperCarrotNative','KomgaDemo','MangaDex'])if(!JSON.stringify(m).includes(id))throw Error('Missing '+id)"
       - name: Upload validated build
         uses: actions/upload-artifact@v4
         with:
@@ -112,8 +116,11 @@ jobs:
           cmp native-registry.json native-fresh.json
           curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 --max-time 25 "${SITE_URL%/}/0.9/v041/versioning.json" -o native-hotfix.json
           cmp native-registry.json native-hotfix.json
+          curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 --max-time 25 "${SITE_URL%/}/0.9/v050/versioning.json" -o native-v050.json
+          cmp native-registry.json native-v050.json
+          curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 --max-time 25 "${SITE_URL%/}/0.9/stable/MangaDex/static/removals.json" -o removals.json
           cat native-registry.json
-          for id in SmokeTestNative PepperCarrotNative KomgaDemo; do
+          for id in SmokeTestNative PepperCarrotNative KomgaDemo MangaDex; do
             for file in index.js info.json static/icon.png; do
               curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 --max-time 25 "${SITE_URL%/}/0.9/stable/$id/$file" -o /dev/null
             done
@@ -124,9 +131,12 @@ jobs:
           assert "SmokeTest" in json.dumps(manifest), "SmokeTest missing from published manifest"
           assert "PepperCarrot" in json.dumps(manifest), "PepperCarrot missing from published manifest"
           native = json.loads(pathlib.Path("native-registry.json").read_text())
-          for source in ["SmokeTestNative", "PepperCarrotNative", "KomgaDemo"]:
+          for source in ["SmokeTestNative", "PepperCarrotNative", "KomgaDemo", "MangaDex"]:
               assert source in json.dumps(native), "Missing native source: " + source
           assert any(s.get("id") == "KomgaDemo" and s.get("version") == "0.4.1" for s in native["sources"]), "KomgaDemo hotfix not published"
+          assert any(s.get("id") == "MangaDex" and s.get("version") == "0.5.0" for s in native["sources"]), "MangaDex not published"
+          removal = json.loads(pathlib.Path("removals.json").read_text())
+          assert all(isinstance(removal[k], list) for k in ("groups","manga","chapters")), "Invalid removal list"
           images = [pathlib.Path(f"page-{n}.png").read_bytes() for n in (1, 2)]
           for data in images:
               assert data[:8] == b"\x89PNG\r\n\x1a\n", "Invalid PNG signature"
