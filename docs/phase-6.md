@@ -1,0 +1,7 @@
+# Phase 6 — optimization and source research
+
+Native MangaDex v0.6.0 retains English and safe-rated titles. Original-quality images remain the default; data saver optionally selects the official reduced-size images when a complete valid set exists. Discover adds new entries and highest-rated titles. Shared JsonClient serializes requests, caches metadata only briefly (maximum 100 entries), coalesces identical requests and honors Retry-After. Removal policy, chapter metadata and at-home URLs are fetched fresh for reading; removed titles are now hidden from search and discovery even if list metadata is cached. No automatic retries or bypass of upstream access restrictions. Existing manga/chapter IDs unchanged.
+
+Source research: https://comick.dev/docs advertises a public catalog API, but the explorer schema could not be retrieved with the available web tool. https://docs.mangapdf.org/guide/api/index.html documents external integrations, but full response schemas and content classification could not be sufficiently verified. Neither has been bundled. MangaKatana authorization remains unverified.
+
+Acceptance: update MangaDex to 0.6.0; search and open existing titles; check four Discover sections; open extension settings and turn Data saver on; read a chapter; turn it off and read again. Verify Komga/Pepper & Carrot still work. Unit and mocked extension tests do not reproduce the native iOS settings bridge or measure actual image download sizes. No real comic images downloaded by CI. 

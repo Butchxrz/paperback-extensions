@@ -2,7 +2,7 @@ export const API='https://api.mangadex.org';
 export const SITE='https://mangadex.org';
 export const POLICY='https://butchxrz.github.io/paperback-extensions/0.9/stable/MangaDex/static/removals.json';
 export const FALLBACK='https://butchxrz.github.io/paperback-extensions/0.9/stable/MangaDex/static/icon.png';
-export const AGENT='Butchxrz-Paperback-Extensions/0.5.0 (https://github.com/Butchxrz/paperback-extensions)';
+export const AGENT='Butchxrz-Paperback-Extensions/0.6.0 (https://github.com/Butchxrz/paperback-extensions)';
 export const LIMIT=20;
 export type Localized=Record<string,string>;
 export interface Relationship {id:string;type:string;attributes?:{name?:string;fileName?:string;username?:string}}
@@ -32,4 +32,8 @@ export function chapterPath(chapterId:string){return '/chapter/'+id(chapterId)+'
 export function policy(value:unknown):RemovalPolicy{const p=value as RemovalPolicy;if(!p||!['groups','manga','chapters'].every(k=>Array.isArray(p[k as keyof RemovalPolicy])&&p[k as keyof RemovalPolicy].every(uuid)))throw Error('Invalid MangaDex removal policy');return p}
 export function credits(c:Entry):string|undefined{const groups=relations(c,'scanlation_group');if(groups.length){const names=groups.map(g=>g.attributes?.name?.trim());return names.every(Boolean)?names.join(', '):undefined}return relations(c,'user')[0]?.attributes?.username?.trim()||undefined}
 export function readable(c:Entry,mangaId:string,p:RemovalPolicy):boolean{return uuid(c.id)&&c.attributes.translatedLanguage==='en'&&!c.attributes.externalUrl&&c.attributes.pages>0&&relations(c,'manga').some(r=>r.id===mangaId)&&!p.manga.includes(mangaId)&&!p.chapters.includes(c.id)&&!relations(c,'scanlation_group').some(g=>p.groups.includes(g.id))&&!!credits(c)}
-export function pageUrls(r:AtHome):string[]{if(r.result!=='ok'||!/^https:\/\/[a-zA-Z0-9.-]+(?::443)?$/.test(r.baseUrl)||! /^[a-fA-F0-9]+$/.test(r.chapter?.hash??'')||!Array.isArray(r.chapter?.data)||!r.chapter.data.length)throw Error('Invalid MangaDex image response');return r.chapter.data.map(f=>{if(!/^[a-zA-Z0-9._-]+$/.test(f)||f==='.'||f==='..')throw Error('Invalid MangaDex image file');return r.baseUrl+'/data/'+r.chapter.hash+'/'+f})}
+export function pageUrls(r:AtHome,save=false):string[]{if(r.result!=='ok'||!/^https:\/\/[a-zA-Z0-9.-]+(?::443)?$/.test(r.baseUrl)||! /^[a-fA-F0-9]+$/.test(r.chapter?.hash??'')||!Array.isArray(r.chapter?.data)||!r.chapter.data.length)throw Error('Invalid MangaDex image response');const smaller=save&&Array.isArray(r.chapter.dataSaver)&&r.chapter.dataSaver.length===r.chapter.data.length&&r.chapter.dataSaver.every(f=>/^[a-zA-Z0-9._-]+$/.test(f)&&f!=='.'&&f!=='..');const files=smaller?r.chapter.dataSaver!:r.chapter.data;return files.map(f=>{if(!/^[a-zA-Z0-9._-]+$/.test(f)||f==='.'||f==='..')throw Error('Invalid MangaDex image file');return r.baseUrl+(smaller?'/data-saver/':'/data/')+r.chapter.hash+'/'+f})}
+
+export function visible(m:Manga,p:RemovalPolicy):boolean{return safe(m)&&!p.manga.includes(m.id)}
+export const DISCOVER_SORTS:Record<string,string>={popular:'followedCount',recent:'latestUploadedChapter',new:'createdAt',top:'rating'};
+export function discoverSort(section:string):string{if(!Object.prototype.hasOwnProperty.call(DISCOVER_SORTS,section))throw Error('Unknown MangaDex section');return DISCOVER_SORTS[section];}
