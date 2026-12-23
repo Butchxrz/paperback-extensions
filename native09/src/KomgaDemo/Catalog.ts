@@ -14,4 +14,15 @@ export function nextPage<T>(r:Page<T>,page:number){return r.last||!r.content.len
 export function searchBody(title:string,genres:string[]=[]){const conditions:unknown[]=[{deleted:{operator:'isFalse'}}];for(const g of genres.filter(Boolean).slice(0,20))conditions.push({genre:{operator:'is',value:g}});return {condition:{allOf:conditions},...(title.trim()?{fullTextSearch:title.trim()}: {})}}
 export function chapterBody(id:string){idPart(id);return {condition:{allOf:[{seriesId:{operator:'is',value:id}},{deleted:{operator:'isFalse'}},{mediaStatus:{operator:'is',value:'READY'}}]}}}
 export function pageUrls(id:string,pages:{number:number;mediaType?:string}[]):string[]{const prefix=API+'/books/'+idPart(id)+'/pages/';return [...pages].filter(p=>Number.isInteger(p.number)&&p.number>=1).sort((a,b)=>a.number-b.number).map(p=>prefix+p.number+(!p.mediaType?.startsWith('image/')?'?convert=png':''))}
-export function genreIds(metadata:unknown):string[]{if(!Array.isArray(metadata))return [];const filter=metadata.find((x:unknown)=>typeof x==='object'&&x!==null&&(x as {id?:string}).id==='genres') as {value?:Record<string,unknown>}|undefined;return Object.entries(filter?.value??{}).filter(([,v])=>v==='included').map(([k])=>k)}
+// Paperback IDs must be ASCII and may not contain spaces. Preserve the display label and
+// round-trip the exact upstream value, including punctuation, case and Unicode.
+export function genreId(name:string):string {
+  return 'genre:'+encodeURIComponent(name).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
+}
+export function genreName(id:string):string|undefined {
+  if(!id.startsWith('genre:'))return undefined;
+  try {const name=decodeURIComponent(id.slice(6));return name&&genreId(name)===id?name:undefined;}catch{return undefined;}
+}
+export function genreTag(name:string){return {id:genreId(name),title:name}}
+export function genreOption(name:string){return {id:genreId(name),value:name}}
+export function genreIds(metadata:unknown):string[]{if(!Array.isArray(metadata))return [];const filter=metadata.find((x:unknown)=>typeof x==='object'&&x!==null&&(x as {id?:string}).id==='genres') as {value?:Record<string,unknown>}|undefined;return Object.entries(filter?.value??{}).filter(([,v])=>v==='included').map(([k])=>genreName(k)).filter((g):g is string=>g!==undefined)}

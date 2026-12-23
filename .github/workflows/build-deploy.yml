@@ -57,6 +57,7 @@ jobs:
           mkdir -p site/0.9/stable
           cp -a native09/bundles/. site/0.9/stable/
           cp -a site/0.9/stable site/0.9/v040
+          cp -a site/0.9/stable site/0.9/v041
           ls -la site/0.9/stable
           cat site/0.9/stable/versioning.json
           for id in SmokeTestNative PepperCarrotNative KomgaDemo; do
@@ -109,6 +110,8 @@ jobs:
           curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 25 "${SITE_URL%/}/0.9/stable/versioning.json" -o native-registry.json
           curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 --max-time 25 "${SITE_URL%/}/0.9/v040/versioning.json" -o native-fresh.json
           cmp native-registry.json native-fresh.json
+          curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 3 --max-time 25 "${SITE_URL%/}/0.9/v041/versioning.json" -o native-hotfix.json
+          cmp native-registry.json native-hotfix.json
           cat native-registry.json
           for id in SmokeTestNative PepperCarrotNative KomgaDemo; do
             for file in index.js info.json static/icon.png; do
@@ -123,6 +126,7 @@ jobs:
           native = json.loads(pathlib.Path("native-registry.json").read_text())
           for source in ["SmokeTestNative", "PepperCarrotNative", "KomgaDemo"]:
               assert source in json.dumps(native), "Missing native source: " + source
+          assert any(s.get("id") == "KomgaDemo" and s.get("version") == "0.4.1" for s in native["sources"]), "KomgaDemo hotfix not published"
           images = [pathlib.Path(f"page-{n}.png").read_bytes() for n in (1, 2)]
           for data in images:
               assert data[:8] == b"\x89PNG\r\n\x1a\n", "Invalid PNG signature"

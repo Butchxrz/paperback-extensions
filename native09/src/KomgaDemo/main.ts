@@ -1,7 +1,7 @@
 import { ContentRating, DiscoverSectionType, PaperbackInterceptor, type Request, type Response, type ExtensionImpl, type Chapter, type ChapterDetails, type DiscoverSection, type DiscoverSectionItem, type SourceManga, type SearchQuery, type PagedResults, type SearchResultItem, type AdvancedSearchForm } from '@paperback/types';
 import { SearchFilterForm, type SearchFilter, type SearchFilterValue } from '@paperback/types/lib/compat/0.8/index.js';
 import type Config from './pbconfig.js';
-import {API,DEMO_AUTH,PAGE_SIZE,idPart,safeImageRequest,cover,tile,pageIndex,nextPage,searchBody,chapterBody,pageUrls,genreIds,type Series,type Book,type Page} from './Catalog.js';
+import {API,DEMO_AUTH,PAGE_SIZE,idPart,safeImageRequest,cover,tile,pageIndex,nextPage,searchBody,chapterBody,pageUrls,genreIds,genreTag,genreOption,type Series,type Book,type Page} from './Catalog.js';
 
 export class DemoImageInterceptor extends PaperbackInterceptor {
   override async interceptRequest(request:Request):Promise<Request>{
@@ -20,7 +20,7 @@ export class KomgaDemoExtension implements ExtensionImpl<typeof Config>{
   }
   async getAdvancedSearchForm(query:SearchQuery<SearchFilterValue[]>):Promise<AdvancedSearchForm>{
     const genres=await this.json<string[]>('/genres');
-    const filters:SearchFilter[]=[{type:'multiselect',id:'genres',title:'Genres',allowEmptySelection:true,allowExclusion:false,maximum:undefined,options:genres.map(g=>({id:g,value:g})),value:{}}];
+    const filters:SearchFilter[]=[{type:'multiselect',id:'genres',title:'Genres',allowEmptySelection:true,allowExclusion:false,maximum:undefined,options:genres.map(genreOption),value:{}}];
     return new SearchFilterForm(query.metadata,filters);
   }
   async getSearchResults(query:SearchQuery<SearchFilterValue[]>,metadata:unknown):Promise<PagedResults<SearchResultItem>>{
@@ -31,7 +31,7 @@ export class KomgaDemoExtension implements ExtensionImpl<typeof Config>{
   async getMangaDetails(mangaId:string):Promise<SourceManga>{
     const s=await this.json<Series>('/series/'+idPart(mangaId));
     const authors=s.booksMetadata?.authors??[];
-    return {mangaId,mangaInfo:{primaryTitle:s.metadata.title||s.name,secondaryTitles:[],thumbnailUrl:cover(s.id),contentRating:ContentRating.EVERYONE,status:(s.metadata.status??'unknown').toLowerCase(),author:authors.filter(a=>a.role==='writer').map(a=>a.name).join(', '),artist:authors.filter(a=>a.role==='penciller').map(a=>a.name).join(', '),synopsis:s.metadata.summary||s.booksMetadata?.summary||'Official Komga demonstration library.',tagGroups:[{id:'genres',title:'Genres',tags:(s.metadata.genres??[]).map(g=>({id:g,title:g}))}]}};
+    return {mangaId,mangaInfo:{primaryTitle:s.metadata.title||s.name,secondaryTitles:[],thumbnailUrl:cover(s.id),contentRating:ContentRating.EVERYONE,status:(s.metadata.status??'unknown').toLowerCase(),author:authors.filter(a=>a.role==='writer').map(a=>a.name).join(', '),artist:authors.filter(a=>a.role==='penciller').map(a=>a.name).join(', '),synopsis:s.metadata.summary||s.booksMetadata?.summary||'Official Komga demonstration library.',tagGroups:[{id:'genres',title:'Genres',tags:(s.metadata.genres??[]).map(genreTag)}]}};
   }
   async getChapters(sourceManga:SourceManga):Promise<Chapter[]>{
     const result=await this.json<Page<Book>>('/books/list?unpaged=true&sort=metadata.numberSort,desc',chapterBody(sourceManga.mangaId));
